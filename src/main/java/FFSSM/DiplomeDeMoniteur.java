@@ -1,9 +1,7 @@
-/**
- * @(#) Moniteur.java
- */
 package FFSSM;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DiplomeDeMoniteur {
@@ -11,34 +9,62 @@ public class DiplomeDeMoniteur {
     private final int numeroDiplome;
     private final Plongeur possesseur;
 
+    private List<Embauche> embauches = new ArrayList<>();
+
     public DiplomeDeMoniteur(Plongeur possesseur, int numeroDiplome) {
         this.numeroDiplome = numeroDiplome;
         this.possesseur = possesseur;
     }
 
+    public Plongeur getPossesseur() {
+        return possesseur;
+    }
+
+    public int getNumeroDiplome() {
+        return numeroDiplome;
+    }
+
     /**
-     * Si ce moniteur n'a pas d'embauche, ou si sa dernière embauche est terminée,
-     * ce moniteur n'a pas d'employeur.
-     * @return l'employeur actuel de ce moniteur ou null s'il n'en a pas
+     * Retourne l'employeur actuel du moniteur.
+     * - S'il n'a jamais été embauché → null
+     * - Si la dernière embauche a une date de fin → null
+     * - Sinon → employeur de cette embauche
      */
     public Club employeurActuel() {
-         // TODO: Implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (embauches.isEmpty()) {
+            return null;
+        }
+
+        Embauche derniere = embauches.get(embauches.size() - 1);
+
+        if (derniere.getFin() != null) {
+            return null;
+        }
+
+        return derniere.getEmployeur();
     }
-    
+
     /**
-     * Enregistrer une nouvelle embauche pour cet employeur
-     * @param employeur le club employeur
-     * @param debutNouvelle la date de début de l'embauche
+     * Enregistre une nouvelle embauche.
+     * Si une embauche précédente est en cours, elle est automatiquement fermée.
      */
-    public void nouvelleEmbauche(Club employeur, LocalDate debutNouvelle) {   
-         // TODO: Implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");	    
+    public void nouvelleEmbauche(Club employeur, LocalDate debutNouvelle) {
+
+        // si le moniteur avait déjà une embauche en cours → on la clôture
+        Club empActuel = employeurActuel();
+        if (empActuel != null) {
+            Embauche actuelle = embauches.get(embauches.size() - 1);
+            actuelle.terminer(debutNouvelle.minusDays(1));
+        }
+
+        Embauche nouvelle = new Embauche(debutNouvelle, this, employeur);
+        embauches.add(nouvelle);
     }
 
+    /**
+     * Renvoie la liste complète des embauches du moniteur.
+     */
     public List<Embauche> emplois() {
-         // TODO: Implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        return embauches;
     }
-
 }
